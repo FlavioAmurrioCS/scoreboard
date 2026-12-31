@@ -1,0 +1,13 @@
+arbitre
+changie
+ryl
+tombi
+scoreboard
+zizmor
+BLE
+ESP32
+PlatformIO
+Pico
+Pimoroni
+wally
+[Ww]allyball

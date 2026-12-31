@@ -1,0 +1,29 @@
+.DS_Store
+.venv/
+# vale: synced styles are ignored; the project vocabulary is tracked
+styles/*
+!styles/config/
+styles/config/*
+!styles/config/vocabularies/
+# Python
+__pycache__/
+.coverage*
+.pytest_cache/
+.ruff_cache/
+# PlatformIO
+.pio/
+# Recordings and the files made from them
+*.mov
+*.MOV
+*.mp4
+*.MP4
+*.insv
+*.heic
+*.HEIC
+/sessions/
+# Credentials: YouTube OAuth and Wi-Fi
+client_secret*.json
+token*.json
+secrets.h
+secrets.py
+.env
