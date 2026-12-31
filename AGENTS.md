@@ -29,7 +29,7 @@ answers.
   configs are in `.config/` as well.
 - `styles/`: vale packages from `vale sync`, ignored by Git. Only the project
   vocabulary under `styles/config/vocabularies/Project/` is tracked.
-- `.github/workflows/`: `main.yaml` runs lint. `mise-lock.yaml` reruns
+- `.github/workflows/`: `main.yaml` runs lint and the tests. `mise-lock.yaml` reruns
   `mise lock` on Renovate PRs that change the mise config and pushes the
   result.
 
@@ -39,7 +39,10 @@ answers.
 mise install          # tools from .config/mise
 mise run setup        # vale styles and git hooks, once per clone
 mise run lint         # every pre-commit hook on every file
+mise run test         # every test
 ```
+
+Run Python tools such as `uv run pytest` from `tools/`.
 
 The `pre-commit` and `commit-msg` hooks run on every commit. Never skip them
 with `--no-verify`.
