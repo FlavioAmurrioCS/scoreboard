@@ -22,3 +22,6 @@ optocouplers
 [Bb]aud
 XIAO
 uptime
+Kapton
+NPN
+mAh
