@@ -21,6 +21,7 @@ the game video and adds the score.
 mise install
 mise run setup  # sync vale styles, install the git hooks
 mise run lint   # every pre-commit hook on every file
+mise run test   # every test
 ```
 
 ## License

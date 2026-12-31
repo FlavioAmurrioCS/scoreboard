@@ -11,3 +11,7 @@ Pico
 Pimoroni
 wally
 [Ww]allyball
+[Cc]lick
+HDR
+captions
+ffmpeg
