@@ -20,7 +20,8 @@ __pycache__/
 *.insv
 *.heic
 *.HEIC
-/sessions/
+sessions/
+*.jsonl
 # Credentials: YouTube OAuth and Wi-Fi
 client_secret*.json
 token*.json

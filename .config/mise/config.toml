@@ -18,6 +18,8 @@ tombi = "1.12.5"
 uv = "0.14.0"
 vale = "3.33.1"
 zizmor = "1.33.1"
+"pypi:platformio" = "6.2.0"
+"pypi:clang-format" = "23.1.8"
 
 [tasks.setup]
 description = "Sync vale styles and install the pre-commit hooks"
@@ -44,6 +46,16 @@ depends = ["test:*"]
 description = "Run the tests of wally"
 dir = "tools"
 run = "uv run pytest"
+
+[tasks."test:firmware"]
+description = "Run the tests of the scoring rules on this computer"
+dir = "firmware"
+run = "pio test -e native"
+
+[tasks.build]
+description = "Compile the firmware for every board, without flashing"
+dir = "firmware"
+run = "pio run"
 
 [tasks.lint]
 description = "Run all pre-commit hooks on every file"

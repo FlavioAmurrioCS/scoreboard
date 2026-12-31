@@ -140,6 +140,15 @@ wheels = [
 ]
 
 [[package]]
+name = "pyserial"
+version = "3.5"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/1e/7d/ae3f0a63f41e4d2f6cb66a5b57197850f919f59e558159a4dd3a818f5082/pyserial-3.5.tar.gz", hash = "sha256:3c77e014170dfffbd816e6ffc205e9842efb10be9f58ec16d3e8675b4925cddb", size = 159125, upload-time = "2020-11-23T03:59:15.045Z" }
+wheels = [
+  { url = "https://files.pythonhosted.org/packages/07/bc/587a445451b253b285629263eb51c2d8e9bcea4fc97826266d186f96f558/pyserial-3.5-py2.py3-none-any.whl", hash = "sha256:c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0", size = 90585, upload-time = "2020-11-23T03:59:13.41Z" },
+]
+
+[[package]]
 name = "pytest"
 version = "9.2.0"
 source = { registry = "https://pypi.org/simple" }
@@ -220,11 +229,21 @@ wheels = [
 ]
 
 [[package]]
+name = "types-pyserial"
+version = "3.5.0.20261227"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/97/5c/b66d844e030e6127318a6a6208e3895b8e21d16fd19fabbc25e0c57b4128/types_pyserial-3.5.0.20261227.tar.gz", hash = "sha256:4dfcfac072a36b61dc33a499cde2f7657591bf534c13b16d3f1d1db75bd4065f", size = 21733, upload-time = "2026-12-27T07:55:34.08Z" }
+wheels = [
+  { url = "https://files.pythonhosted.org/packages/f3/99/a21fc64cb65ecf5e8a688fbbb30e7d56ca7370f77d9c7f8471c3d1ce589e/types_pyserial-3.5.0.20261227-py3-none-any.whl", hash = "sha256:d656797a76541fb2f728334b247d720a86da6aee3dc8de577633c390c231c141", size = 25466, upload-time = "2026-12-27T07:55:33.164Z" },
+]
+
+[[package]]
 name = "wally"
 version = "0.0.0"
 source = { editable = "." }
 dependencies = [
   { name = "pillow" },
+  { name = "pyserial" },
 ]
 
 [package.dev-dependencies]
@@ -234,6 +253,7 @@ dev = [
   { name = "pytest-cov" },
   { name = "ruff" },
   { name = "ty" },
+  { name = "types-pyserial" },
 ]
 lint = [
   { name = "ruff" },
@@ -247,10 +267,14 @@ types = [
   { name = "pytest" },
   { name = "pytest-cov" },
   { name = "ty" },
+  { name = "types-pyserial" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "pillow" }]
+requires-dist = [
+  { name = "pillow" },
+  { name = "pyserial" },
+]
 
 [package.metadata.requires-dev]
 dev = [
@@ -259,6 +283,7 @@ dev = [
   { name = "pytest-cov" },
   { name = "ruff", specifier = ">=0.17.8" },
   { name = "ty", specifier = ">=1.5.0" },
+  { name = "types-pyserial" },
 ]
 lint = [{ name = "ruff", specifier = ">=0.17.8" }]
 test = [
@@ -270,4 +295,5 @@ types = [
   { name = "pytest" },
   { name = "pytest-cov" },
   { name = "ty", specifier = ">=1.5.0" },
+  { name = "types-pyserial" },
 ]

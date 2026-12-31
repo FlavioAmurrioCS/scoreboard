@@ -4,6 +4,7 @@ Adds the score to Wallyball videos, using the log from the scoreboard's logger.
 
 ```sh
 cd tools
+uv run wally pull            # copy the log from the logger to sessions/
 uv run wally games LOG            # list the games in a log
 uv run wally captions VIDEO LOG   # write an .srt file and a chapter list
 uv run wally render VIDEO LOG     # write a copy of the video with the score
@@ -11,6 +12,15 @@ uv run wally render VIDEO LOG     # write a copy of the video with the score
 
 `render --clip 5:00 60` renders one minute that starts at 5:00, for a quick
 look before a full render.
+
+## Copy the log
+
+`wally pull` also sets the logger's clock. The logger has no clock module yet,
+so keep it powered from the game until the pull. After a restart, `wally` can't
+tell when the older events happened, so it leaves them out and says so. The
+file ending in `.raw.jsonl` still has them.
+
+`pull --clear` empties the logger once both files are saved.
 
 ## Match the log with the video
 
