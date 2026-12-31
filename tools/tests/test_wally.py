@@ -306,6 +306,22 @@ def test_render_changes_the_score_on_time(session: tuple[Path, Path]) -> None:
     )
 
 
+def test_variable_frame_rate_is_kept(session: tuple[Path, Path]) -> None:
+    source, log = session
+    uneven = source.with_name("uneven.mov")
+    # Like an iPhone: some frames are missing, and the others are a bit off.
+    timing = "select='mod(n+1,7)',settb=1/600,setpts='PTS+mod(N,3)'"
+    video.run(
+        [
+            *("ffmpeg", "-loglevel", "error", "-i", str(source), "-an", "-vf", timing),
+            *("-fps_mode", "passthrough", "-enc_time_base", "filter"),
+            *("-c:v", "libx264", "-video_track_timescale", "600", str(uneven)),
+        ]
+    )
+    assert main(["render", str(uneven), str(log), "--sync", "0:02@2"]) == 0
+    assert packets(uneven.with_name("uneven-score.mov")) == packets(uneven)
+
+
 def test_render_clip(session: tuple[Path, Path]) -> None:
     source, log = session
     output = source.with_name("clip.mov")

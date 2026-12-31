@@ -152,7 +152,7 @@ def build_command(
         *("-filter_complex", graph, "-map", "[out]", "-map", "0:a:0?"),
         *_encoder(video),
         # Keep every frame's own time. iPhone videos have a variable frame rate.
-        *("-fps_mode", "passthrough", "-c:a", "copy"),
+        *("-fps_mode", "passthrough", "-enc_time_base", "filter", "-c:a", "copy"),
         # Phone videos can carry the place where they were recorded.
         *("-map_metadata", "-1", "-movflags", "+faststart"),
         str(output),
