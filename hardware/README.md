@@ -41,8 +41,11 @@ the battery at 3.86 V.
 | Hold time of both buttons that resets the score | |
 | Score after holding a button at 0 | |
 | Score after pressing a button at 99 | |
-| Depth from the circuit board to the back of the case | |
-| Free space next to the battery | |
+| Depth from the circuit board to the back of the case | 10.7 mm |
+| Free space next to the battery | 20.8 mm in one direction |
+| Circuit board, from a photo | about 167 by 67 mm |
+| Free area by the button wires, from a photo | about 30 by 27 mm |
+| Outside size of the end cap | 75 by 24 mm |
 | Inside size of the end cap | |
 
 | Point in the power circuit | Switched off | Switched on |
