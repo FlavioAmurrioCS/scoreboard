@@ -12,11 +12,13 @@ The logger writes one JSON object per line, and only ever adds lines:
 | `boot` | How many times the logger has started. |
 | `up_ms` | Milliseconds since that start. |
 | `utc_ms` | Milliseconds since 1970 in UTC. `null` on a logger without a clock. |
-| `type` | `boot`, `reset`, `home_inc`, `home_dec`, `guest_inc` or `guest_dec` |
+| `type` | `boot`, `clock`, `reset`, `home_inc`, `home_dec`, `guest_inc` or `guest_dec` |
 | `home`, `guest` | The score after the event, from 0 to 99. |
 
-`wally pull` fills in a missing `utc_ms` before it saves the log. The other
-commands need it. A last line that is cut off, from a power loss, is ignored.
+A `clock` event means that a phone set the time. It dates every event of the same
+boot, including the earlier ones. `wally pull` also fills in a missing `utc_ms`
+before it saves the log. The other commands leave out events that still have no
+time. A last line that is cut off, from a power loss, is ignored.
 
 ## Cleanup
 

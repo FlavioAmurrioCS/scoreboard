@@ -79,4 +79,6 @@ The hold times set `PulseTiming` in `firmware/lib/score_core`.
 | HOME output to transistor | none | D2 (GPIO2) |
 | GUEST output to transistor | none | D3 (GPIO21) |
 
-The outputs are high while a button is pressed.
+The outputs are high while a button is pressed. The XIAO also uses GPIO3 and
+GPIO14 to select the external antenna. Attach the antenna before turning it on,
+or the Wi-Fi signal is very weak.

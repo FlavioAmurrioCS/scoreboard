@@ -8,6 +8,7 @@
 #include <string>
 
 #include "score_core.h"
+#include "web.h"
 
 namespace {
 
@@ -16,12 +17,14 @@ using score_core::Gesture;
 constexpr char kLogPath[] = "/score.jsonl";
 constexpr size_t kTailBytes = 512;
 constexpr size_t kMaxCommand = 64;
+constexpr int64_t kClockToleranceMs = 500;
 
 score_core::GestureDetector detector;
 score_core::Pulser pulser;
 score_core::Score score;
 score_core::Counters counters;
 std::optional<int64_t> utc_at_start;  // UTC milliseconds when the board started
+bool clock_logged = false;            // the log can date events from before the clock was set
 bool log_ok = false;
 std::string command;
 
@@ -41,6 +44,16 @@ void Log(const char* type) {
   File file = LittleFS.open(kLogPath, "a");
   log_ok = file && file.print(line.c_str()) == line.size();
   file.close();
+}
+
+// A phone sends its clock each time the page opens. Log it only when that
+// changes something.
+void SetClockFromPhone(int64_t start) {
+  const bool moved = !utc_at_start || llabs(start - *utc_at_start) > kClockToleranceMs;
+  if (!moved && clock_logged) return;
+  utc_at_start = start;
+  Log("clock");
+  clock_logged = log_ok;
 }
 
 void OpenLog() {
@@ -85,6 +98,8 @@ void Run(const std::string& line) {
     PrintInfo();
   } else if (line == "LOG") {
     PrintLog();
+  } else if (line == "WIFI") {
+    web::PrintNetwork();
   } else if (line.rfind("TIME ", 0) == 0) {
     const int64_t utc = strtoll(line.c_str() + 5, nullptr, 10);
     if (utc > 0) utc_at_start = utc - static_cast<int64_t>(UpMs());
@@ -92,7 +107,11 @@ void Run(const std::string& line) {
   } else if (line == "CLEAR " + std::to_string(counters.seq)) {
     // The number proves that the computer has the whole log. Keep the counters
     // going, so that event numbers never repeat.
-    LittleFS.remove(kLogPath);
+    if (LittleFS.exists(kLogPath) && !LittleFS.remove(kLogPath)) {
+      Serial.println("ERROR");  // a phone is downloading it
+      return;
+    }
+    clock_logged = false;
     score = {};
     pulser.Add(Gesture::kBoth);
     Log("reset");
@@ -133,12 +152,20 @@ void setup() {
   Write({});
   pinMode(PIN_HOME_BUTTON, INPUT_PULLUP);
   pinMode(PIN_GUEST_BUTTON, INPUT_PULLUP);
+#ifdef PIN_ANTENNA_SELECT
+  // The metal case blocks the antenna on the board. Use the external one.
+  pinMode(PIN_ANTENNA_SELECT, OUTPUT);
+  digitalWrite(PIN_ANTENNA_SELECT, HIGH);
+#endif
   Serial.begin(115200);
   OpenLog();
   ++counters.boot;
   Log("boot");
   // The scoreboard may show an old score, so start both from 0.
   pulser.Add(Gesture::kBoth);
+  // The buttons come before the web server, which has priority 1.
+  vTaskPrioritySet(nullptr, 2);
+  if (!web::Start(kLogPath)) Serial.println("Wi-Fi failed");
 }
 
 void loop() {
@@ -154,5 +181,7 @@ void loop() {
   }
   Write(pulser.Update(now));
   ReadCommands();
+  if (const auto start = web::TakeClock()) SetClockFromPhone(*start);
+  web::Publish({score, counters.seq, utc_at_start.has_value(), log_ok});
   delay(1);
 }
