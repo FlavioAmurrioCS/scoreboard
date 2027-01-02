@@ -9,35 +9,34 @@ The original electronics still run the display.
 - **Inputs of the original board:** one NPN transistor per button connects
   `LED1` or `LED2` to `GND`. A 1k resistor goes between the XIAO's pin and the
   transistor's base.
-- **Power:** the scoreboard's battery, after the on/off switch. The XIAO and
-  the scoreboard each have a charger, so don't connect them until the power
-  circuit is drawn.
+- **Power:** probably from the `+` tab of capacitor B, which turns off with the
+  scoreboard. The XIAO and the scoreboard each have a charger, so don't connect
+  them until the power circuit is drawn. A diode has to stop the XIAO from
+  charging the scoreboard's battery.
 - **Clock:** a DS3231 module, because the switch also turns off the XIAO.
 - **Antenna:** the external one, by the front window or a plastic end cap. The
   metal case blocks the signal.
 
 ## Findings from photos
 
-These need checking with a multimeter.
-
 | Part | Finding |
 |---|---|
 | Battery | One lithium cell, 3.7 V and 2000 mAh, on connector `BAT1` |
-| Button wires | White, on pads that look like `GND`, `LED2` and `LED1` |
+| Button wires | White, on pads `GND`, `LED2` and `LED1` |
 | Spare pads | `GND`, `LED3` and `LED4` |
 | Case | Metal body, plastic end caps, clear front window |
 
 ## Measurements
 
-Fill this in before connecting a board. Unplug the battery for the first two
-rows.
+Fill this in before connecting a board. Voltages are relative to `GND`, with
+the battery at 3.86 V.
 
 | Measurement | Result |
 |---|---|
-| Pad that the red button connects to `GND` | |
-| Pad that the green button connects to `GND` | |
-| Idle voltage of `LED1` and `LED2` | |
-| Voltage of each switch pin, on and off | |
+| Pad that the red button connects to `GND` | `LED2` |
+| Pad that the green button connects to `GND` | `LED1` |
+| Idle voltage of `LED1` and `LED2` | 3.7 V each |
+| Voltage of `LED1` and `LED2` while pressed | 0 V each |
 | Hold time that takes a point away | |
 | Hold time of both buttons that resets the score | |
 | Score after holding a button at 0 | |
@@ -45,6 +44,17 @@ rows.
 | Depth from the circuit board to the back of the case | |
 | Free space next to the battery | |
 | Inside size of the end cap | |
+
+| Point in the power circuit | Switched off | Switched on |
+|---|---|---|
+| Switch pin nearest `BAT1`'s edge of the board | 0.038 V | a few mV |
+| Middle switch pin | 3.863 V | 3.787 V |
+| Switch pin nearest `USB1` | 3.863 V | a few mV |
+| `Q3`, the leg facing `BAT1` | 3.8 V | 3.8 V |
+| Capacitor A, next to `USB1` | 0 V | 0 V |
+| Capacitor B, the tilted one | drains slowly from 3 V | 3.6 V |
+
+Capacitor B was at 2.3 V and still falling when the reading ended.
 
 The hold times set `PulseTiming` in `firmware/lib/score_core`.
 
