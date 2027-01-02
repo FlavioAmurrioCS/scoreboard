@@ -7,6 +7,7 @@ are lines of text.
 |---|---|
 | `INFO` | One JSON object: `boot`, `seq`, `up_ms`, `utc_ms` and `log_ok` |
 | `LOG` | The whole log, then `END` |
+| `WIFI` | One JSON object: `ssid`, `password` and `url` |
 | `TIME <utc_ms>` | Sets the clock until the next restart, then `OK` |
 | `CLEAR <seq>` | Deletes the log if `seq` is the last event, then `OK` |
 

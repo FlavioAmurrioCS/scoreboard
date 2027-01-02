@@ -14,6 +14,10 @@ from typing import Protocol
 import serial
 from serial.tools import list_ports
 
+from wally.events import clock_starts
+from wally.events import date
+from wally.events import integer
+
 if TYPE_CHECKING:
     from pathlib import Path
 
@@ -56,13 +60,9 @@ def connect(name: str | None) -> serial.Serial:
             )
             raise PullError(msg)
         name = found[0]
-    port = serial.Serial(baudrate=BAUD, timeout=TIMEOUT)
-    port.port = name
-    # On many boards these lines restart the chip, which would lose its clock.
-    port.dtr = False
-    port.rts = False
-    port.open()
-    return port
+    # Leave DTR and RTS on. Turning them off one after the other restarts the
+    # chip, which would lose its clock.
+    return serial.Serial(name, baudrate=BAUD, timeout=TIMEOUT)
 
 
 def _line(port: Port) -> str:
@@ -81,11 +81,6 @@ def _object(line: str) -> dict[str, object] | None:
     return {str(key): item for key, item in value.items()} if isinstance(value, dict) else None
 
 
-def _integer(row: dict[str, object], key: str) -> int | None:
-    value = row.get(key)
-    return value if isinstance(value, int) and not isinstance(value, bool) else None
-
-
 def _info(port: Port) -> dict[str, object]:
     port.write(b"\nINFO\n")  # the first line end clears a half-typed command
     for _ in range(20):
@@ -100,33 +95,24 @@ def _date(
     lines: list[str], boot: int, started_utc_ms: int
 ) -> tuple[list[dict[str, object]], list[str]]:
     """Fill in missing times. Returns the usable rows and the warnings."""
-    rows: list[dict[str, object]] = []
-    damaged = undated = 0
-    for line in lines:
-        row = _object(line)
-        if row is None:
-            damaged += bool(line)
-            continue
-        up_ms = _integer(row, "up_ms")
-        if _integer(row, "boot") == boot and up_ms is not None:
-            # Also for rows with a time, so that one pull uses one clock.
-            row["utc_ms"] = started_utc_ms + up_ms
-        if _integer(row, "utc_ms") is None:
-            undated += 1
-            continue
-        rows.append(row)
+    found = [_object(line) for line in lines if line]
+    rows = [row for row in found if row is not None]
+    damaged = len(found) - len(rows)
+    starts = {**clock_starts(rows), boot: started_utc_ms}
+    dated = [row for row in rows if date(row, starts)]
+    undated = len(rows) - len(dated)
     warnings: list[str] = []
     if damaged:
         warnings.append(f"left out {damaged} damaged lines")
     if undated:
         warnings.append(f"left out {undated} events from before a restart, which have no time")
-    return rows, warnings
+    return dated, warnings
 
 
 def pull(port: Port, folder: Path) -> Result:
     """Save the log as it is, and a copy with every time filled in."""
     info = _info(port)
-    boot, up_ms, last_seq = (_integer(info, key) for key in ("boot", "up_ms", "seq"))
+    boot, up_ms, last_seq = (integer(info, key) for key in ("boot", "up_ms", "seq"))
     if boot is None or up_ms is None or last_seq is None:
         msg = "the logger sent an incomplete answer to INFO"
         raise PullError(msg)
@@ -134,7 +120,7 @@ def pull(port: Port, folder: Path) -> Result:
     warnings: list[str] = []
     if info.get("log_ok") is not True:
         warnings.append("the logger couldn't save its last event")
-    clock = _integer(info, "utc_ms")
+    clock = integer(info, "utc_ms")
     if clock is not None:
         warnings.append(f"the logger's clock was off by {(clock - now_ms) / 1000:+.1f} seconds")
     port.write(b"LOG\n")
@@ -153,6 +139,18 @@ def pull(port: Port, folder: Path) -> Result:
     if _line(port) != "OK":
         warnings.append("the logger didn't accept the time")
     return Result(path, len(rows), last_seq, (*warnings, *problems))
+
+
+def wifi(port: Port) -> tuple[str, str, str]:
+    """Return the name, the password and the address of the logger's network."""
+    _info(port)
+    port.write(b"WIFI\n")
+    row = _object(_line(port)) or {}
+    name, password, url = (row.get(key) for key in ("ssid", "password", "url"))
+    if not (isinstance(name, str) and isinstance(password, str) and isinstance(url, str)):
+        msg = "the logger didn't send its Wi-Fi details. Does it have the newest firmware?"
+        raise PullError(msg)
+    return name, password, url
 
 
 def clear(port: Port, result: Result) -> None:

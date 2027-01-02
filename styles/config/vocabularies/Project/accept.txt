@@ -25,3 +25,6 @@ uptime
 Kapton
 NPN
 mAh
+MOSFET
+MOSFETs
+datasheet

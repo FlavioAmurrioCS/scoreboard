@@ -12,19 +12,49 @@ them with a printed end cap that has the buttons built in.
 - **Buttons:** the two signal wires from the jack move from `LED1` and `LED2` to
   the XIAO. The ground wire stays on `GND`. Moving the two wires back undoes the
   change.
-- **Inputs of the original board:** one NPN transistor per button connects
-  `LED1` or `LED2` to `GND`. A 1k resistor goes between the XIAO's pin and the
-  transistor's base.
+- **Inputs of the original board:** T3 and T4 connect `LED2` and `LED1` to `GND`,
+  which is what the buttons did.
 - **Position:** over the unused `USB2` pads, with the USB-C port in the end cap's
   opening. Put insulation under the XIAO, because those pads are bare. Hold it
   firmly, because plugging in a cable pushes on it.
-- **Power:** probably from the `+` tab of capacitor B, which turns off with the
-  scoreboard. The XIAO and the scoreboard each have a charger, so don't connect
-  them until the power circuit is drawn. A diode has to stop the XIAO from
-  charging the scoreboard's battery.
+- **Power:** straight from the battery through T1 and T2. See below.
 - **Clock:** a DS3231 module, because the switch also turns off the XIAO.
 - **Antenna:** the external one, by the front window or a plastic end cap. The
   metal case blocks the signal.
+
+## Wiring
+
+![Wiring of the XIAO inside the scoreboard](wiring.svg)
+
+Nobody has built this circuit yet. Run the bench test below before connecting it
+to the scoreboard.
+
+- **T1 follows the scoreboard's switch.** The switch pin nearest `USB1` is at
+  battery voltage when off and near 0 V when on. A P-channel
+  MOSFET needs exactly that signal. The XIAO turns on and off with the scoreboard.
+- **T2 blocks the XIAO's charger.** With USB plugged in, the XIAO's `5V` pin turns
+  T2 off, so only the scoreboard's own charger reaches the battery.
+- **The capacitor** covers the short current bursts of Wi-Fi.
+- **The 10k resistors** stop false presses while the XIAO starts.
+
+Capacitor B was the first choice for power. It was 0.19 V below the battery, and
+a small diode next to it may limit the current. T1 and T2 lose about
+0.05 V at 0.3 A. The XIAO's regulator loses about 0.1 V more, so the chip should
+get its minimum of 3.0 V until the battery is down to about 3.2 V.
+
+An AO3401A in the SOT-23 package has the gate on pin 1 and the source on pin 2.
+The drain is pin 3, the one by itself. Check the datasheet of the part you buy.
+
+### Bench test
+
+Use a spare battery and a loose XIAO, without the scoreboard. A wire from the gate
+of T1 plays the switch.
+
+1. Gate of T1 to battery `+`: the XIAO is off, and its `BAT +` is near 0 V.
+2. Gate of T1 to `GND`: the XIAO starts, and its `BAT +` is within 0.1 V of the
+   battery.
+3. Lift the battery off and plug in USB: the battery side of T1 stays near 0 V.
+4. With the battery and USB both connected, the current into the battery is zero.
 
 ## Findings from photos
 
@@ -79,4 +109,6 @@ The hold times set `PulseTiming` in `firmware/lib/score_core`.
 | HOME output to transistor | none | D2 (GPIO2) |
 | GUEST output to transistor | none | D3 (GPIO21) |
 
-The outputs are high while a button is pressed.
+The outputs are high while a button is pressed. The XIAO also uses GPIO3 and
+GPIO14 to select the external antenna. Attach the antenna before turning it on,
+or the Wi-Fi signal is very weak.

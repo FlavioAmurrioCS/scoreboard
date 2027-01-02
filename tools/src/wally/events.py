@@ -8,10 +8,14 @@ from typing import TYPE_CHECKING
 from typing import Final
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from collections.abc import Iterable
     from pathlib import Path
 
 RESET_TYPES: Final = frozenset({"reset", "boot"})
-EVENT_TYPES: Final = RESET_TYPES | {"home_inc", "home_dec", "guest_inc", "guest_dec"}
+# The logger writes this when a phone sets its clock. The score stays the same.
+CLOCK: Final = "clock"
+EVENT_TYPES: Final = RESET_TYPES | {CLOCK, "home_inc", "home_dec", "guest_inc", "guest_dec"}
 MAX_SCORE: Final = 99
 
 
@@ -79,14 +83,53 @@ def _score(row: dict[str, object], key: str, where: str) -> int:
     return value
 
 
-def read_log(path: Path) -> list[Event]:
+def integer(row: dict[str, object], key: str) -> int | None:
+    """Return a whole number, or None if the row doesn't have one."""
+    value = row.get(key)
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def clock_starts(rows: Iterable[dict[str, object]]) -> dict[int, int]:
+    """Return the UTC start, in milliseconds, of each boot that has a clock event."""
+    starts: dict[int, int] = {}
+    for row in rows:
+        if row.get("type") != CLOCK:
+            continue
+        boot, up_ms, utc_ms = (integer(row, key) for key in ("boot", "up_ms", "utc_ms"))
+        if boot is not None and up_ms is not None and utc_ms is not None:
+            starts[boot] = utc_ms - up_ms
+    return starts
+
+
+def date(row: dict[str, object], starts: dict[int, int]) -> bool:
+    """Fill in the time of a row. Returns False if the row has no time."""
+    boot, up_ms = integer(row, "boot"), integer(row, "up_ms")
+    if boot is not None and boot in starts and up_ms is not None:
+        # Also for rows with a time, so that one boot uses one clock.
+        row["utc_ms"] = starts[boot] + up_ms
+    return row.get("utc_ms") is not None
+
+
+def _ignore(_: str) -> None:
+    pass
+
+
+def read_log(path: Path, warn: Callable[[str], None] = _ignore) -> list[Event]:
     """Read a log, in the order the events happened."""
     events: list[Event] = []
-    for where, row in _rows(path):
+    rows = _rows(path)
+    starts = clock_starts(row for _, row in rows)
+    undated = 0
+    for where, row in rows:
         kind = row.get("type")
         if not isinstance(kind, str) or kind not in EVENT_TYPES:
             msg = f"{where}: unknown type {kind!r}"
             raise LogError(msg)
+        if "utc_ms" in row and not date(row, starts):
+            undated += 1
+            continue
+        if kind == CLOCK:
+            continue
         event = Event(
             seq=_integer(row, "seq", where),
             utc_ms=_integer(row, "utc_ms", where),
@@ -99,8 +142,10 @@ def read_log(path: Path) -> list[Event]:
             raise LogError(msg)
         events.append(event)
     if not events:
-        msg = f"{path.name}: no events"
+        msg = f"{path.name}: no events with a time" if undated else f"{path.name}: no events"
         raise LogError(msg)
+    if undated:
+        warn(f"left out {undated} events that have no time")
     return events
 
 

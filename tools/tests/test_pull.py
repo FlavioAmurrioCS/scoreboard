@@ -27,6 +27,7 @@ class Logger:
     def __init__(self, log: list[str], boot: int, up_ms: int, seq: int) -> None:
         self.log = log
         self.info = {"boot": boot, "seq": seq, "up_ms": up_ms, "utc_ms": None, "log_ok": True}
+        self.network = {"ssid": "Scoreboard", "password": "example", "url": "http://192.168.4.1"}
         self.seq = seq
         self.output: list[str] = ["ESP-ROM:esp32c6-20220919"]
         self.time: int | None = None
@@ -41,6 +42,8 @@ class Logger:
         for command in data.decode().splitlines():
             if command == "INFO":
                 self.output.append(json.dumps(self.info))
+            elif command == "WIFI":
+                self.output.append(json.dumps(self.network))
             elif command == "LOG":
                 self.output += [*self.log, "END"]
             elif command.startswith("TIME "):
@@ -114,3 +117,38 @@ def test_silent_and_strange_boards(tmp_path: Path) -> None:
     with pytest.raises(pull.PullError, match="doesn't answer like the logger"):
         pull.pull(silent, tmp_path)
     assert list(tmp_path.iterdir()) == []
+
+
+def test_clock_event_dates_an_earlier_boot(tmp_path: Path) -> None:
+    clock = line(3, 1, 9_000, 1_798_600_009_000).replace("home_inc", "clock")
+    logger = Logger([line(1, 1, 0), line(2, 1, 5_000), clock, line(4, 2, 0)], 2, up_ms=9, seq=4)
+    result = pull.pull(logger, tmp_path)
+    assert [event.seq for event in read_log(result.path)] == [1, 2, 4]
+    assert read_log(result.path)[1].utc_ms == 1_798_600_005_000
+    assert result.warnings == ()
+
+
+def test_wifi_command(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    logger = Logger([], boot=1, up_ms=9, seq=1)
+
+    def connect(_: str | None) -> Logger:
+        return logger
+
+    monkeypatch.setattr(pull, "connect", connect)
+    assert main(["wifi"]) == 0
+    assert "Password: example" in capsys.readouterr().out
+    logger.network = {}
+    assert main(["wifi"]) == 1
+
+
+def test_downloaded_log(tmp_path: Path) -> None:
+    clock = line(4, 2, 9_000, 1_798_600_009_000).replace("home_inc", "clock")
+    path = tmp_path / "score-5.jsonl"
+    rows = [line(1, 1, 0), line(2, 2, 0), line(3, 2, 5_000), clock, line(5, 2, 9_500, 1)]
+    path.write_text("\n".join(rows), encoding="utf-8")
+    warnings: list[str] = []
+    times = {
+        event.seq: event.utc_ms - 1_798_600_000_000 for event in read_log(path, warnings.append)
+    }
+    assert times == {2: 0, 3: 5_000, 5: 9_500}
+    assert warnings == ["left out 1 events that have no time"]

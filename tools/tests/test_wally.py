@@ -167,7 +167,7 @@ def test_cut_off_last_line_is_ignored(tmp_path: Path) -> None:
         ("nope\n{}", "not valid JSON"),
         ("[]", "expected an object"),
         ('{"type":"goal"}', "unknown type"),
-        ('{"type":"boot","seq":1,"utc_ms":null}', "utc_ms must be a whole number"),
+        ('{"type":"boot","seq":1,"utc_ms":null}', "no events with a time"),
         ('{"type":"boot","seq":1,"utc_ms":1,"home":100,"guest":0}', "home must be from 0 to 99"),
         ("", "no events"),
     ],

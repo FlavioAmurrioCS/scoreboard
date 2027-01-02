@@ -64,6 +64,8 @@ def _parser() -> argparse.ArgumentParser:
     fetch.add_argument("folder", type=Path, nargs="?", default=Path("sessions"))
     fetch.add_argument("--port", help="serial port, if there is more than one")
     fetch.add_argument("--clear", action="store_true", help="empty the logger afterward")
+    network = commands.add_parser("wifi", help="show the logger's Wi-Fi password, over USB")
+    network.add_argument("--port", help="serial port, if there is more than one")
     commands.add_parser("games", parents=[log], help="list the games in a log")
     commands.add_parser("captions", parents=[match, log], help="write an .srt file and chapters")
     burn = commands.add_parser("render", parents=[match, log], help="burn in the score")
@@ -117,19 +119,32 @@ def _pull(args: Args) -> None:
     with pull.connect(args.port) as port:
         result = pull.pull(port, args.folder)
         for warning in result.warnings:
-            print(f"wally: {warning}", file=sys.stderr)
+            _warn(warning)
         print(f"Wrote {result.path} with {result.count} events")
         if args.clear:
             pull.clear(port, result)
             print("Emptied the logger")
 
 
+def _wifi(args: Args) -> None:
+    with pull.connect(args.port) as port:
+        name, password, url = pull.wifi(port)
+    print(f"Network: {name}\nPassword: {password}\nPage: {url}")
+
+
+def _warn(message: str) -> None:
+    print(f"wally: {message}", file=sys.stderr)
+
+
 def _run(args: Args) -> None:
+    if args.command == "wifi":
+        _wifi(args)
+        return
     if args.command == "pull":
         _pull(args)
         return
     settings = config.read_config(config.default_path())
-    raw = events.read_log(args.log)
+    raw = events.read_log(args.log, _warn)
     edits = events.read_edits(args.edits) if args.edits else events.Edits()
     scores = timeline.clean(events.apply_edits(raw, edits))
     if args.command == "games":

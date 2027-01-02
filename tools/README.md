@@ -4,7 +4,8 @@ Adds the score to Wallyball videos, using the log from the scoreboard's logger.
 
 ```sh
 cd tools
-uv run wally pull            # copy the log from the logger to sessions/
+uv run wally pull                 # copy the log from the logger to sessions/
+uv run wally wifi                 # show the password of the logger's Wi-Fi
 uv run wally games LOG            # list the games in a log
 uv run wally captions VIDEO LOG   # write an .srt file and a chapter list
 uv run wally render VIDEO LOG     # write a copy of the video with the score
@@ -14,6 +15,9 @@ uv run wally render VIDEO LOG     # write a copy of the video with the score
 look before a full render.
 
 ## Copy the log
+
+The easiest way is over Wi-Fi, with a phone. See [the guide](../docs/wifi.md).
+A cable works as well:
 
 `wally pull` also sets the logger's clock. The logger has no clock module yet,
 so keep it powered from the game until the pull. After a restart, `wally` can't
