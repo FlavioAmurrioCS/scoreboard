@@ -15,3 +15,13 @@ wally
 HDR
 captions
 ffmpeg
+GPIO
+MicroPython
+optocoupler
+optocouplers
+[Bb]aud
+XIAO
+uptime
+Kapton
+NPN
+mAh

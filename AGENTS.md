@@ -40,6 +40,7 @@ mise install          # tools from .config/mise
 mise run setup        # vale styles and git hooks, once per clone
 mise run lint         # every pre-commit hook on every file
 mise run test         # every test
+mise run build        # compile the firmware, without flashing
 ```
 
 Run Python tools such as `uv run pytest` from `tools/`.

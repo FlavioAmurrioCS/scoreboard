@@ -12,6 +12,7 @@ from typing import Final
 
 from wally import config
 from wally import events
+from wally import pull
 from wally import render
 from wally import text
 from wally import timeline
@@ -42,6 +43,9 @@ class Args(argparse.Namespace):
     clip: list[str] | None = None
     output: Path | None = None
     force: bool = False
+    port: str | None = None
+    clear: bool = False
+    folder: Path = field(default_factory=Path)
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -56,6 +60,10 @@ def _parser() -> argparse.ArgumentParser:
     where = match.add_mutually_exclusive_group()
     where.add_argument("--offset", type=float, help="seconds to delay every score change")
     where.add_argument("--sync", metavar="TIME@SEQ", help="event SEQ happens at TIME in the video")
+    fetch = commands.add_parser("pull", help="copy the log from the logger over USB")
+    fetch.add_argument("folder", type=Path, nargs="?", default=Path("sessions"))
+    fetch.add_argument("--port", help="serial port, if there is more than one")
+    fetch.add_argument("--clear", action="store_true", help="empty the logger afterward")
     commands.add_parser("games", parents=[log], help="list the games in a log")
     commands.add_parser("captions", parents=[match, log], help="write an .srt file and chapters")
     burn = commands.add_parser("render", parents=[match, log], help="burn in the score")
@@ -105,7 +113,21 @@ def _captions(args: Args, segments: Sequence[timeline.Segment], settings: config
     print(f"Wrote {subtitles} and {chapters}")
 
 
+def _pull(args: Args) -> None:
+    with pull.connect(args.port) as port:
+        result = pull.pull(port, args.folder)
+        for warning in result.warnings:
+            print(f"wally: {warning}", file=sys.stderr)
+        print(f"Wrote {result.path} with {result.count} events")
+        if args.clear:
+            pull.clear(port, result)
+            print("Emptied the logger")
+
+
 def _run(args: Args) -> None:
+    if args.command == "pull":
+        _pull(args)
+        return
     settings = config.read_config(config.default_path())
     raw = events.read_log(args.log)
     edits = events.read_edits(args.edits) if args.edits else events.Edits()
@@ -140,12 +162,22 @@ def _run(args: Args) -> None:
     print(f"Wrote {output}")
 
 
+ERRORS: Final = (
+    events.LogError,
+    video.VideoError,
+    config.ConfigError,
+    pull.PullError,
+    UsageError,
+    OSError,
+)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the command and return its exit code."""
     args = _parser().parse_args(argv, namespace=Args())
     try:
         _run(args)
-    except (events.LogError, video.VideoError, config.ConfigError, UsageError, OSError) as error:
+    except ERRORS as error:
         print(f"wally: {error}", file=sys.stderr)
         return 1
     return 0

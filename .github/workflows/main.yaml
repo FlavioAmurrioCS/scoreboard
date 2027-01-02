@@ -65,10 +65,22 @@ jobs:
         with:
           install_args: uv python conda:ffmpeg
       - run: uv run --frozen pytest
+  firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        with:
+          install_args: uv python pypi:platformio
+      - run: mise run test:firmware
+      - run: mise run build
   report:
     # Waits for every other job, so their results go into one comment, and
     # still reports when they fail. Its last step is the check main requires.
-    needs: [pending, lint, test-python] # add every other job
+    needs: [pending, lint, test-python, firmware] # add every other job
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

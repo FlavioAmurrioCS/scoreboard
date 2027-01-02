@@ -2296,6 +2296,18 @@ checksum_source = "mise-versions"
 url = "https://github.com/pre-commit/pre-commit/releases/download/v4.7.0/pre-commit-4.7.0.pyz"
 url_api = "https://api.github.com/repos/pre-commit/pre-commit/releases/assets/637459099"
 
+[[tools."pypi:clang-format"]]
+version = "23.1.8"
+backend = "pypi:clang-format"
+specifiers = ["23.1.8"]
+uv = { path = "locks/pypi-clang-format/23.1.8", digest = "sha256:7f9d0057759f5c976dcddaf06b5500ab82b2ee6b6dca8618f08aa61a23761aff" }
+
+[[tools."pypi:platformio"]]
+version = "6.2.0"
+backend = "pypi:platformio"
+specifiers = ["6.2.0"]
+uv = { path = "locks/pypi-platformio/6.2.0", digest = "sha256:6e6eea9cc39128118c1e8a3ef0f86c9cc923b6138d7a50b946b0b3a7e8d8ea24" }
+
 [[tools."pypi:system-hooks"]]
 version = "2026.12.29"
 backend = "pypi:system-hooks"

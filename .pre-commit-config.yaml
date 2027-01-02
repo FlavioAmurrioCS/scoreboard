@@ -40,8 +40,10 @@ repos:
       # - id: hadolint
       # - id: jactionlint
       - id: ryl-check
+        exclude: ^firmware/\.clang-format$
       - id: ryl-check-markdown
       - id: ryl-format
+        exclude: ^firmware/\.clang-format$
       - id: ryl-format-markdown
       # - id: oxfmt
       # - id: oxlint
@@ -77,3 +79,10 @@ repos:
       - id: mise-lock
       # - id: oxfmt-json
       # - id: oxfmt-yaml
+  - repo: local
+    hooks:
+      - id: clang-format
+        name: clang-format
+        entry: clang-format -i
+        language: system
+        files: ^firmware/.*\.(cpp|h)$
