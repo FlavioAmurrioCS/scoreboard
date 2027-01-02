@@ -2,13 +2,22 @@
 
 ## Design
 
-The XIAO ESP32-C6 goes inside the scoreboard. It reads two new buttons on an
-end cap, logs each press, and then presses the inputs of the original board.
-The original electronics still run the display.
+The XIAO ESP32-C6 goes inside the scoreboard. It reads the original button box,
+logs each press, and then presses the inputs of the original board. The original
+electronics still run the display.
 
+Version 1 reuses the button box, the jack and the end cap. Version 2 replaces
+them with a printed end cap that has the buttons built in.
+
+- **Buttons:** the two signal wires from the jack move from `LED1` and `LED2` to
+  the XIAO. The ground wire stays on `GND`. Moving the two wires back undoes the
+  change.
 - **Inputs of the original board:** one NPN transistor per button connects
   `LED1` or `LED2` to `GND`. A 1k resistor goes between the XIAO's pin and the
   transistor's base.
+- **Position:** over the unused `USB2` pads, with the USB-C port in the end cap's
+  opening. Put insulation under the XIAO, because those pads are bare. Hold it
+  firmly, because plugging in a cable pushes on it.
 - **Power:** probably from the `+` tab of capacitor B, which turns off with the
   scoreboard. The XIAO and the scoreboard each have a charger, so don't connect
   them until the power circuit is drawn. A diode has to stop the XIAO from
