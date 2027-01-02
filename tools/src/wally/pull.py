@@ -60,13 +60,9 @@ def connect(name: str | None) -> serial.Serial:
             )
             raise PullError(msg)
         name = found[0]
-    port = serial.Serial(baudrate=BAUD, timeout=TIMEOUT)
-    port.port = name
-    # On many boards these lines restart the chip, which would lose its clock.
-    port.dtr = False
-    port.rts = False
-    port.open()
-    return port
+    # Leave DTR and RTS on. Turning them off one after the other restarts the
+    # chip, which would lose its clock.
+    return serial.Serial(name, baudrate=BAUD, timeout=TIMEOUT)
 
 
 def _line(port: Port) -> str:
